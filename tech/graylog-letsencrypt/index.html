@@ -181,19 +181,17 @@ This will make certbot certificates, and their private keys, readable to any use
 This is a recommended configuration by certbot: <a href="https://eff-certbot.readthedocs.io/en/stable/using.html#where-are-my-certificates">https://eff-certbot.readthedocs.io/en/stable/using.html#where-are-my-certificates</a></p>
 </blockquote>
 </li>
-<li>Generate a passphrase for the private key and save it to a file:<pre class="language-bash"><code class="language-bash"><span class="token builtin class-name">echo</span> <span class="token variable"><span class="token variable">$(</span><span class="token function">tr</span> <span class="token parameter variable">-dc</span> <span class="token string">'A-Za-km-z0-9\_\-.,+=@%'</span> <span class="token operator">&lt;</span>/dev/urandom <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-c</span> <span class="token number">24</span><span class="token variable">)</span></span> <span class="token operator">></span> /root/graylog_keypass</code></pre>
-You may choose to save this file elsewhere/</li>
-<li>Request a certificate from certbot:<br>
+<li>Generate a passphrase for the private key and save it to a file:</li>
+</ol>
+<pre class="language-bash"><code class="language-bash"><span class="token builtin class-name">echo</span> <span class="token variable"><span class="token variable">$(</span><span class="token function">tr</span> <span class="token parameter variable">-dc</span> <span class="token string">'A-Za-km-z0-9\_\-.,+=@%'</span> <span class="token operator">&lt;</span>/dev/urandom <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-c</span> <span class="token number">24</span><span class="token variable">)</span></span> <span class="token operator">></span> /root/graylog_keypass</code></pre>
+<p>You may choose to save this file elsewhere/<br>
+4. Request a certificate from certbot:<br>
 Replace <code>&lt;GRAYLOG FQDN&gt;</code> with the FQDN of your server<br>
-``bash<br>
-FQDN=<GRAYLOG FQDN><br>
-certbot certonly -d <GRAYLOG FQDN> --deploy-hook &quot;openssl pkcs8 -in /etc/letsencrypt/live/$FQDN/privkey.pem -topk8 -out /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem -passout ‘file:/root/graylog_keypass’ &amp;&amp; chmod 755 /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem &amp;&amp; systemctl restart graylog-server
-<h1 id="make-sure-to-update-the-file-referenced-in-the--passout-argument-if-you-saved-the-passphrase-elsewhere.">Make sure to update the file referenced in the <code>-passout</code> argument if you saved the passphrase elsewhere.</h1>
-<pre><code>&gt; [!note]
-&gt; Graylog requires the private key to be an encrypted PKCS#8 file, but certbot outputs an unencrypted key. This deploy hook converts the key and restarts Graylog.
-</code></pre>
-</li>
-<li>Make the following changes to <code>/etc/graylog/server/server.conf</code>:<pre><code>http_publish_uri = &lt;GRAYLOG FQDN&gt;:9000/
+<code>bash     FQDN=&lt;GRAYLOG FQDN&gt;     certbot certonly -d &lt;GRAYLOG FQDN&gt; --deploy-hook &quot;openssl pkcs8 -in /etc/letsencrypt/live/$FQDN/privkey.pem -topk8 -out /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem -passout 'file:/root/graylog_keypass' &amp;&amp; chmod 755 /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem &amp;&amp; systemctl restart graylog-server     # Make sure to update the file referenced in the `-passout` argument if you saved the passphrase elsewhere.     </code><br>
+&gt; [!note]<br>
+&gt; Graylog requires the private key to be an encrypted PKCS#8 file, but certbot outputs an unencrypted key. This deploy hook converts the key and restarts Graylog.<br>
+5. Make the following changes to <code>/etc/graylog/server/server.conf</code>:</p>
+<pre><code>http_publish_uri = &lt;GRAYLOG FQDN&gt;:9000/
 http_external_uri = &lt;GRAYLOG FQDN&gt;:9000/
 # The above two settings aren't mentioned in Graylog's guide for configuring TLS, but they are necessary so that Graylog communicates with itself using the hostname rather than the IP address.
 # If you don't do this, you'll get errors like 
@@ -203,7 +201,7 @@ http_tls_key_file = /etc/letsencrypt/live/&lt;GRAYLOG FQDN&gt;/privkey.pkcs8.pem
 http_tls_key_password = &lt;passphrase for the private key (no quotes)
 # Get it with cat /root/graylog_pass (or whever you saved it) if you need it
 </code></pre>
-</li>
+<ol start="7">
 <li>Restart Graylog: <code>systemctl restart graylog-server</code></li>
 </ol>
 
