@@ -20,18 +20,19 @@ This guide is based on the official [Graylog documentation for configuring TLS](
 ```bash
 echo $(tr -dc 'A-Za-km-z0-9\_\-.,+=@%' </dev/urandom | head -c 24) > /root/graylog_keypass
 ```
-    You may choose to save this file elsewhere/
+    You may choose to save this file elsewhere.
 4. Request a certificate from certbot:
     Replace `<GRAYLOG FQDN>` with the FQDN of your server
-    ```bash
-    FQDN=<GRAYLOG FQDN>
-    certbot certonly -d <GRAYLOG FQDN> --deploy-hook "openssl pkcs8 -in /etc/letsencrypt/live/$FQDN/privkey.pem -topk8 -out /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem -passout 'file:/root/graylog_keypass' && chmod 755 /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem && systemctl restart graylog-server
-    # Make sure to update the file referenced in the `-passout` argument if you saved the passphrase elsewhere.
-    ```
-    > [!note]
-    > Graylog requires the private key to be an encrypted PKCS#8 file, but certbot outputs an unencrypted key. This deploy hook converts the key and restarts Graylog.
-5. Make the following changes to `/etc/graylog/server/server.conf`:
+```bash
+FQDN=<GRAYLOG FQDN>
+certbot certonly -d <GRAYLOG FQDN> --deploy-hook "openssl pkcs8 -in /etc/letsencrypt/live/$FQDN/privkey.pem -topk8 -out /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem -passout 'file:/root/graylog_keypass' && chmod 755 /etc/letsencrypt/live/$FQDN/privkey.pkcs8.pem && systemctl restart graylog-server
+# Make sure to update the file referenced in the `-passout` argument if you saved the passphrase elsewhere.
 ```
+> [!note]
+> Graylog requires the private key to be an encrypted PKCS#8 file, but certbot outputs an unencrypted key. This deploy hook converts the key and restarts Graylog.
+5. Make the following changes to `/etc/graylog/server/server.conf`:
+
+```bash
 http_publish_uri = <GRAYLOG FQDN>:9000/
 http_external_uri = <GRAYLOG FQDN>:9000/
 # The above two settings aren't mentioned in Graylog's guide for configuring TLS, but they are necessary so that Graylog communicates with itself using the hostname rather than the IP address.
